@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌀 Copiador de Script — Tornados</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif;
+    background: radial-gradient(circle at top, #1d2942 0%, #0b1020 45%, #060912 100%);
+    color: #eef3ff;
+    display: flex;
+    justify-content: center;
+    padding: 28px 16px;
+}
+.container { width: min(1100px, 100%); }
+header {
+    text-align: center;
+    margin-bottom: 22px;
+}
+h1 { margin: 0 0 8px; font-size: clamp(26px, 5vw, 42px); }
+.subtitle { color: #aebbd6; margin: 0; }
+.card {
+    background: rgba(14, 21, 39, .88);
+    border: 1px solid #2a3858;
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.35);
+    backdrop-filter: blur(10px);
+}
+.toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+button {
+    border: 0;
+    border-radius: 10px;
+    padding: 11px 17px;
+    font-weight: 700;
+    cursor: pointer;
+    color: white;
+    background: #315ee8;
+}
+button:hover { filter: brightness(1.12); }
+button.secondary { background: #27334d; }
+.status { margin-left: auto; color: #9eacc8; align-self: center; font-size: 14px; }
+textarea {
+    width: 100%;
+    min-height: 65vh;
+    resize: vertical;
+    border: 1px solid #33425f;
+    border-radius: 13px;
+    background: #070b14;
+    color: #dce7ff;
+    padding: 16px;
+    font: 13px/1.55 "SFMono-Regular", Consolas, monospace;
+    outline: none;
+}
+textarea:focus { border-color: #5278ee; box-shadow: 0 0 0 3px rgba(82,120,238,.15); }
+footer { text-align: center; color: #7786a5; font-size: 13px; margin-top: 14px; }
+</style>
+</head>
+<body>
+<main class="container">
+<header>
+<h1>🌀 Copiador de Script</h1>
+<p class="subtitle">Script de Tornados Realistas • Área de código com cópia em um clique</p>
+</header>
+<section class="card">
+<div class="toolbar">
+<button id="copyBtn">📋 Copiar script</button>
+<button class="secondary" id="selectBtn">🔹 Selecionar tudo</button>
+<button class="secondary" id="clearBtn">🗑️ Limpar</button>
+<span class="status" id="status">Pronto para copiar</span>
+</div>
+<textarea id="script" spellcheck="false">-- SCRIPT DE TORNADOS REALISTAS (DELTA EXECUTOR)
+local Players = game:GetService(&quot;Players&quot;)
+local RunService = game:GetService(&quot;RunService&quot;)
+
+local LocalPlayer = Players.LocalPlayer
+local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+local RootPart = Character:WaitForChild(&quot;HumanoidRootPart&quot;)
+
+local ID_SOM = &quot;rbxassetid://123731555496199&quot;
+
+local function criarTornado(config)
+    local ALCANCE_SUCCAO = config.AlcanceSuccao or 50
+    local FORCA_PUXAO = config.ForcaPuxao or 10
+    local VELOCIDADE_TORNADO = config.Velocidade or 8
+    local ALTURA_NUVENS = config.AlturaNuvens or 350
+    local DISTANCIA_SPAWN = config.DistanciaSpawn or 80
+    local LARGURA_BASE = config.LarguraBase or 12
+    local LARGURA_TOPO = config.LarguraTopo or 200
+    local QTD_BLOCOS = config.QtdBlocos or 6
+
+    -- 1. Base do Tornado
+    local posicaoInicial = RootPart.CFrame * CFrame.new(0, 0, -DISTANCIA_SPAWN)
+    local baseTornado = Instance.new(&quot;Part&quot;)
+    baseTornado.Name = config.Nome or &quot;BaseTornado&quot;
+    baseTornado.Size = Vector3.new(20, 1, 20)
+    baseTornado.CFrame = CFrame.new(posicaoInicial.Position)
+    baseTornado.Anchored = true
+    baseTornado.CanCollide = false
+    baseTornado.Transparency = 1
+    baseTornado.Parent = workspace
+
+    -- 2. Som em Loop
+    local somTornado = Instance.new(&quot;Sound&quot;)
+    somTornado.Name = &quot;SomTornado&quot;
+    somTornado.SoundId = ID_SOM
+    somTornado.Volume = config.Volume or 2
+    somTornado.Looped = true
+    somTornado.RollOffMaxDistance = config.DistanciaSom or 500
+    somTornado.RollOffMinDistance = 20
+    somTornado.Parent = baseTornado
+    somTornado:Play()
+
+    -- 3. NUVENS REALISTAS (Supercélula Dark &amp; Volumétrica)
+    local nuvemSky = Instance.new(&quot;Part&quot;)
+    nuvemSky.Size = Vector3.new(1, 1, 1)
+    nuvemSky.Anchored = true
+    nuvemSky.CanCollide = false
+    nuvemSky.Transparency = 1
+    nuvemSky.CFrame = baseTornado.CFrame * CFrame.new(0, ALTURA_NUVENS, 0)
+    nuvemSky.Parent = workspace
+
+    local attachmentNuvem = Instance.new(&quot;Attachment&quot;, nuvemSky)
+
+    -- Camada 1: Núcleo Denso da Nuvem (Escuro)
+    local nuvemNucleo = Instance.new(&quot;ParticleEmitter&quot;, attachmentNuvem)
+    nuvemNucleo.Texture = &quot;rbxasset://textures/particles/smoke_main.dds&quot;
+    nuvemNucleo.Rate = 200
+    nuvemNucleo.Lifetime = NumberRange.new(8, 12)
+    nuvemNucleo.Speed = NumberRange.new(5, 15)
+    nuvemNucleo.SpreadAngle = Vector2.new(180, 180)
+    nuvemNucleo.Color = ColorSequence.new(Color3.fromRGB(40, 42, 50))
+    nuvemNucleo.Size = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 100),
+        NumberSequenceKeypoint.new(0.5, 250),
+        NumberSequenceKeypoint.new(1, 350)
+    })
+    nuvemNucleo.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.2),
+        NumberSequenceKeypoint.new(0.5, 0.05),
+        NumberSequenceKeypoint.new(1, 1)
+    })
+    nuvemNucleo.RotSpeed = NumberRange.new(-20, 20)
+
+    -- Camada 2: Borda e Rotação Espiralizada da Tempestade
+    local nuvemRotacao = Instance.new(&quot;ParticleEmitter&quot;, attachmentNuvem)
+    nuvemRotacao.Texture = &quot;rbxasset://textures/particles/smoke_main.dds&quot;
+    nuvemRotacao.Rate = 120
+    nuvemRotacao.Lifetime = NumberRange.new(10, 14)
+    nuvemRotacao.Speed = NumberRange.new(20, 40)
+    nuvemRotacao.SpreadAngle = Vector2.new(180, 30)
+    nuvemRotacao.Color = ColorSequence.new(Color3.fromRGB(70, 75, 85))
+    nuvemRotacao.Size = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 120),
+        NumberSequenceKeypoint.new(1, 300)
+    })
+    nuvemRotacao.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.5),
+        NumberSequenceKeypoint.new(0.5, 0.2),
+        NumberSequenceKeypoint.new(1, 1)
+    })
+    nuvemRotacao.RotSpeed = NumberRange.new(60, 120)
+
+    -- 4. Chuva Torrencial
+    local emissorChuva = Instance.new(&quot;ParticleEmitter&quot;, attachmentNuvem)
+    emissorChuva.Texture = &quot;rbxasset://textures/particles/sparkles_main.dds&quot;
+    emissorChuva.Rate = 600
+    emissorChuva.Lifetime = NumberRange.new(2, 4)
+    emissorChuva.Speed = NumberRange.new(150, 220)
+    emissorChuva.EmissionDirection = Enum.NormalId.Bottom
+    emissorChuva.Acceleration = Vector3.new(0, -300, 0)
+    emissorChuva.Orientation = Enum.ParticleOrientation.VelocityParallel
+    emissorChuva.SpreadAngle = Vector2.new(30, 30)
+    emissorChuva.Color = ColorSequence.new(Color3.fromRGB(150, 180, 220))
+    emissorChuva.Size = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 1.2),
+        NumberSequenceKeypoint.new(1, 2)
+    })
+    emissorChuva.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.1),
+        NumberSequenceKeypoint.new(1, 0.7)
+    })
+
+    -- 5. Corpo do Tornado (Funil)
+    local attachmentBase = Instance.new(&quot;Attachment&quot;, baseTornado)
+    local fumacaCorpo = Instance.new(&quot;ParticleEmitter&quot;, attachmentBase)
+    fumacaCorpo.Texture = &quot;rbxasset://textures/particles/smoke_main.dds&quot;
+    fumacaCorpo.Rate = config.TaxaFumaca or 250
+    fumacaCorpo.Lifetime = NumberRange.new(5, 8)
+    fumacaCorpo.Speed = NumberRange.new(50, 80)
+    fumacaCorpo.SpreadAngle = Vector2.new(12, 12)
+    fumacaCorpo.Acceleration = Vector3.new(0, 35, 0)
+    fumacaCorpo.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(100, 95, 90)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(50, 52, 60))
+    })
+    fumacaCorpo.Size = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, LARGURA_BASE),
+        NumberSequenceKeypoint.new(0.5, LARGURA_TOPO * 0.45),
+        NumberSequenceKeypoint.new(1, LARGURA_TOPO)
+    })
+    fumacaCorpo.RotSpeed = NumberRange.new(400, 700)
+
+    -- 6. Detritos e Blocos Voadores
+    local blocosVoadores = {}
+    for i = 1, QTD_BLOCOS do
+        local bloco = Instance.new(&quot;Part&quot;)
+        bloco.Size = Vector3.new(4, 4, 4)
+        bloco.Color = Color3.fromRGB(120, 100, 80)
+        bloco.Material = Enum.Material.Wood
+        bloco.Anchored = true
+        bloco.CanCollide = false
+        bloco.Parent = workspace
+        table.insert(blocosVoadores, {
+            Objeto = bloco,
+            Altura = math.random(5, 120),
+            Angulo = math.random(0, 360),
+            RaioGiro = math.random(15, 45)
+        })
+    end
+
+    -- 7. Movimentação do Tornado
+    local function getNovoDestino()
+        return Vector3.new(
+            baseTornado.Position.X + math.random(-600, 600),
+            posicaoInicial.Position.Y,
+            baseTornado.Position.Z + math.random(-600, 600)
+        )
+    end
+
+    local destinoAtual = getNovoDestino()
+
+    -- 8. Loop de Animação e Física
+    local tempoSegurando = 0
+    local noTornado = false
+    local cooldownArremesso = 0
+    local anguloJogador = 0
+
+    RunService.RenderStepped:Connect(function(dt)
+        if not baseTornado or not baseTornado.Parent then return end
+
+        local direcao = (destinoAtual - baseTornado.Position)
+        if direcao.Magnitude &lt; 20 then
+            destinoAtual = getNovoDestino()
+        else
+            local proximaPosicao = baseTornado.Position + (direcao.Unit * VELOCIDADE_TORNADO * dt)
+            baseTornado.CFrame = CFrame.new(proximaPosicao)
+        end
+
+        nuvemSky.CFrame = baseTornado.CFrame * CFrame.new(0, ALTURA_NUVENS, 0)
+
+        for _, dados in ipairs(blocosVoadores) do
+            dados.Angulo = dados.Angulo + (4 * dt)
+            dados.Altura = dados.Altura + (25 * dt)
+            if dados.Altura &gt; 200 then dados.Altura = 5 end
+
+            local raio = (dados.Altura / 200) * dados.RaioGiro + 10
+            local x = math.cos(dados.Angulo) * raio
+            local z = math.sin(dados.Angulo) * raio
+
+            dados.Objeto.CFrame = CFrame.new(baseTornado.Position + Vector3.new(x, dados.Altura, z))
+        end
+
+        if RootPart and Character:FindFirstChild(&quot;Humanoid&quot;) then
+            local posCentro = Vector3.new(baseTornado.Position.X, 0, baseTornado.Position.Z)
+            local posJogador = Vector3.new(RootPart.Position.X, 0, RootPart.Position.Z)
+            local distancia = (posJogador - posCentro).Magnitude
+
+            if cooldownArremesso &gt; 0 then
+                cooldownArremesso = cooldownArremesso - dt
+            elseif distancia &lt;= ALCANCE_SUCCAO or noTornado then
+                noTornado = true
+                tempoSegurando = tempoSegurando + dt
+                anguloJogador = anguloJogador + (6 * dt)
+
+                if tempoSegurando &lt; 2 then
+                    local raioGiro = (LARGURA_BASE &gt; 20) and 28 or 15
+                    local offsetX = math.cos(anguloJogador) * raioGiro
+                    local offsetZ = math.sin(anguloJogador) * raioGiro
+
+                    local alvoX = baseTornado.Position.X + offsetX
+                    local alvoZ = baseTornado.Position.Z + offsetZ
+
+                    RootPart.AssemblyLinearVelocity = Vector3.new(
+                        (alvoX - RootPart.Position.X) * FORCA_PUXAO,
+                        20, 
+                        (alvoZ - RootPart.Position.Z) * FORCA_PUXAO
+                    )
+                else
+                    local direcaoFora = (RootPart.Position - baseTornado.Position).Unit
+                    if direcaoFora.Magnitude == 0 then
+                        direcaoFora = Vector3.new(math.random(-1,1), 0, math.random(-1,1)).Unit
+                    end
+
+                    local forcaArremesso = (LARGURA_BASE &gt; 20) and 220 or 180
+                    RootPart.AssemblyLinearVelocity = (direcaoFora * forcaArremesso) + Vector3.new(0, 120, 0)
+
+                    noTornado = false
+                    tempoSegurando = 0
+                    cooldownArremesso = 3
+                end
+            else
+                tempoSegurando = 0
+                noTornado = false
+            end
+        end
+    end)
+end
+
+-- SPAWN DOS TORNADOS
+print(&quot;🌀 Tornado Menor com nuvens realistas carregado!&quot;)
+criarTornado({
+    Nome = &quot;TornadoMenor&quot;,
+    AlcanceSuccao = 50,
+    ForcaPuxao = 10,
+    Velocidade = 8,
+    AlturaNuvens = 350,
+    DistanciaSpawn = 80,
+    LarguraBase = 12,
+    LarguraTopo = 200,
+    QtdBlocos = 6,
+    Volume = 2,
+    DistanciaSom = 500,
+    TaxaFumaca = 220
+})
+
+task.spawn(function()
+    task.wait(300)
+    print(&quot;🌪️ Spawnando Tornado Gigante com Supercélula em 5 minutos...&quot;)
+    criarTornado({
+        Nome = &quot;TornadoMaiorGigante&quot;,
+        AlcanceSuccao = 90,
+        ForcaPuxao = 20,
+        Velocidade = 8,
+        AlturaNuvens = 350,
+        DistanciaSpawn = 300,
+        LarguraBase = 35,
+        LarguraTopo = 280,
+        QtdBlocos = 8,
+        Volume = 2.5,
+        DistanciaSom = 800,
+        TaxaFumaca = 300
+    })
+end)</textarea>
+</section>
+<footer>O botão de copiar usa a área de transferência do navegador.</footer>
+</main>
+<script>
+const area = document.getElementById("script");
+const status = document.getElementById("status");
+
+document.getElementById("copyBtn").addEventListener("click", async () => {
+    try {
+        await navigator.clipboard.writeText(area.value);
+        status.textContent = "✅ Script copiado!";
+    } catch (e) {
+        area.select();
+        document.execCommand("copy");
+        status.textContent = "✅ Script copiado!";
+    }
+    setTimeout(() => status.textContent = "Pronto para copiar", 2000);
+});
+
+document.getElementById("selectBtn").addEventListener("click", () => {
+    area.focus();
+    area.select();
+    status.textContent = "Texto selecionado";
+});
+
+document.getElementById("clearBtn").addEventListener("click", () => {
+    if (confirm("Tem certeza que deseja limpar o script?")) {
+        area.value = "";
+        status.textContent = "Área limpa";
+    }
+});
+</script>
+</body>
+</html>
